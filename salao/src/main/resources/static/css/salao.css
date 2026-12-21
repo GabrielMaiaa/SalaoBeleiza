@@ -1,0 +1,31 @@
+:root {
+  --fundo: #f3f5f4;
+  --painel: #ffffff;
+  --borda: #e2e7e4;
+  --texto: #18211d;
+  --suave: #66736c;
+  --marca: #1b7f55;
+  --marca-escura: #14633f;
+}
+body { background: var(--fundo); color: var(--texto); font-family: 'Figtree', system-ui, sans-serif; }
+.painel { background: var(--painel); border: 1px solid var(--borda); border-radius: 1rem; }
+.btn-marca { background: var(--marca); border-color: var(--marca); color: #fff; font-weight: 600; }
+.btn-marca:hover, .btn-marca:focus-visible { background: var(--marca-escura); border-color: var(--marca-escura); color: #fff; }
+.btn-marca:disabled { background: var(--marca); border-color: var(--marca); opacity: .6; }
+.suave { color: var(--suave); }
+.tabela th { color: var(--suave); font-weight: 600; font-size: .875rem; border-bottom-color: var(--borda); }
+.tabela td { border-bottom-color: var(--borda); vertical-align: middle; }
+.tabela tr:last-child td { border-bottom: 0; }
+.selo { font-size: .8rem; font-weight: 600; padding: .25rem .65rem; border-radius: 999px; white-space: nowrap; }
+.selo-area { background: #e8f3ed; color: var(--marca-escura); }
+.selo-PENDENTE { background: #fff3cd; color: #8a6d0b; }
+.selo-CONFIRMADO { background: #dbeafe; color: #1d4ed8; }
+.selo-CONCLUIDO { background: #dcf3e7; color: #146c43; }
+.selo-CANCELADO { background: #fde4e4; color: #b02a37; }
+.topo { border-bottom: 1px solid var(--borda); background: var(--painel); }
+.topo a.nav-link { color: var(--suave); font-weight: 500; }
+.topo a.nav-link.ativo { color: var(--marca-escura); font-weight: 600; }
+.indicador { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.item-servico { border: 1px solid var(--borda); border-radius: .75rem; padding: .75rem 1rem; cursor: pointer; }
+.item-servico:has(input:checked) { border-color: var(--marca); background: #f1f9f5; }
+.item-servico:has(input:focus-visible) { outline: 2px solid var(--marca); outline-offset: 2px; }

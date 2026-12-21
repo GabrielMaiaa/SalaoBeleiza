@@ -1,0 +1,5 @@
+2026/12/20-00:18:57.657 51ec Recovering log #9
+2026/12/20-00:18:57.658 51ec Level-0 table #11: started
+2026/12/20-00:18:57.660 51ec Level-0 table #11: 124 bytes OK
+2026/12/20-00:18:57.668 51ec Delete type=0 #9
+2026/12/20-00:18:57.668 51ec Delete type=3 #7

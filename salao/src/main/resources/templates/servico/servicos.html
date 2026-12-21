@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serviços cadastrados</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fundo: #f3f5f4;
+      --painel: #ffffff;
+      --borda: #e2e7e4;
+      --texto: #18211d;
+      --suave: #66736c;
+      --marca: #1b7f55;
+      --marca-escura: #14633f;
+    }
+    body { background: var(--fundo); color: var(--texto); font-family: 'Figtree', system-ui, sans-serif; }
+    .painel { background: var(--painel); border: 1px solid var(--borda); border-radius: 1rem; }
+    .btn-marca { background: var(--marca); border-color: var(--marca); color: #fff; font-weight: 600; }
+    .btn-marca:hover, .btn-marca:focus-visible { background: var(--marca-escura); border-color: var(--marca-escura); color: #fff; }
+    .tabela-servicos th { color: var(--suave); font-weight: 600; font-size: .875rem; border-bottom-color: var(--borda); }
+    .tabela-servicos td { border-bottom-color: var(--borda); vertical-align: middle; }
+    .tabela-servicos tr:last-child td { border-bottom: 0; }
+    .tabela-servicos .descricao { color: var(--suave); font-size: .85rem; }
+    .selo { font-size: .8rem; font-weight: 600; padding: .25rem .65rem; border-radius: 999px; }
+    .selo-ativo { background: #dcf3e7; color: #146c43; }
+    .selo-inativo { background: #fde4e4; color: #b02a37; }
+    .selo-area { background: #e8f3ed; color: var(--marca-escura); }
+    .linha-inativa .nome { color: var(--suave); }
+  </style>
+</head>
+<body>
+  <main class="container py-4" style="max-width: 920px;">
+    <section class="painel p-4">
+
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h1 class="h4 fw-bold mb-1">Serviços cadastrados</h1>
+          <p class="mb-0" style="color: var(--suave);">Gerencie os serviços oferecidos pelo salão.</p>
+        </div>
+        <span class="selo selo-area">Área administrativa</span>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3 pb-4 border-bottom">
+        <button class="btn btn-marca px-3" id="btnNovo">+ Novo serviço</button>
+      </div>
+
+      <h2 class="h5 fw-semibold mt-4 mb-3">Lista de serviços</h2>
+
+      <div id="aviso" class="alert alert-danger d-none" role="alert"></div>
+
+      <div class="table-responsive">
+        <table class="table tabela-servicos align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Serviço</th>
+              <th class="text-end">Valor</th>
+              <th class="text-end">Duração</th>
+              <th>Status</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="listaServicos"></tbody>
+        </table>
+      </div>
+
+      <p id="vazio" class="text-center py-4 mb-0 d-none" style="color: var(--suave);">
+        Nenhum serviço cadastrado. Clique em "Novo serviço" para começar.
+      </p>
+    </section>
+  </main>
+
+  <div class="modal fade" id="modalServico" tabindex="-1" aria-labelledby="tituloModal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="formServico">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="tituloModal">Novo serviço</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="idServico">
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome</label>
+            <input type="text" class="form-control" id="nome" required maxlength="100">
+          </div>
+          <div class="mb-3">
+            <label for="descricao" class="form-label">Descrição</label>
+            <textarea class="form-control" id="descricao" rows="2"></textarea>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="valor" class="form-label">Valor (R$)</label>
+              <input type="number" class="form-control" id="valor" min="0" step="0.01" required>
+            </div>
+            <div class="col-6">
+              <label for="duracaoMinutos" class="form-label">Duração (min)</label>
+              <input type="number" class="form-control" id="duracaoMinutos" min="1" step="1" required>
+            </div>
+          </div>
+          <div id="erroForm" class="text-danger small mt-3 d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-marca">Salvar serviço</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API = '/servicos';
+
+    const EXEMPLO = [
+      { idServico: 1, nome: 'Corte feminino', descricao: 'Corte com lavagem', valor: 80, duracaoMinutos: 60, ativo: true },
+      { idServico: 2, nome: 'Escova', descricao: '', valor: 50, duracaoMinutos: 40, ativo: true },
+      { idServico: 3, nome: 'Hidratação', descricao: '', valor: 90, duracaoMinutos: 50, ativo: false }
+    ];
+
+    let servicos = [];
+    let offline = false;
+
+    const lista = document.getElementById('listaServicos');
+    const vazio = document.getElementById('vazio');
+    const aviso = document.getElementById('aviso');
+    const modal = new bootstrap.Modal(document.getElementById('modalServico'));
+    const form = document.getElementById('formServico');
+
+    const moeda = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Chamada à API; devolve o JSON ou lança erro com a mensagem do GlobalExceptionHandler
+    async function chamar(url, opcoes = {}) {
+      const resp = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opcoes
+      });
+      if (!resp.ok) {
+        let msg = 'Não foi possível concluir a operação.';
+        try { msg = (await resp.json()).mensagem || msg; } catch (_) {}
+        throw new Error(msg);
+      }
+      return resp.status === 204 ? null : resp.json();
+    }
+
+    function mostrarAviso(msg) {
+      aviso.textContent = msg;
+      aviso.classList.toggle('d-none', !msg);
+    }
+
+    async function carregar() {
+      try {
+        servicos = await chamar(API);
+        offline = false;
+      } catch (e) {
+        servicos = EXEMPLO.map(s => ({ ...s }));
+        offline = true;
+      }
+      desenhar();
+    }
+
+    function desenhar() {
+      vazio.classList.toggle('d-none', servicos.length > 0);
+      lista.innerHTML = servicos.map(s => `
+        <tr class="${s.ativo ? '' : 'linha-inativa'}">
+          <td>
+            <div class="nome fw-medium">${esc(s.nome)}</div>
+            ${s.descricao ? `<div class="descricao">${esc(s.descricao)}</div>` : ''}
+          </td>
+          <td class="text-end">${moeda(s.valor)}</td>
+          <td class="text-end">${s.duracaoMinutos} min</td>
+          <td><span class="selo ${s.ativo ? 'selo-ativo' : 'selo-inativo'}">${s.ativo ? 'Ativo' : 'Inativo'}</span></td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-outline-primary" data-acao="editar" data-id="${s.idServico}">Editar</button>
+            <button class="btn btn-sm btn-outline-secondary" data-acao="alternar" data-id="${s.idServico}">
+              ${s.ativo ? 'Desativar' : 'Ativar'}
+            </button>
+          </td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('btnNovo').addEventListener('click', () => {
+      form.reset();
+      document.getElementById('idServico').value = '';
+      document.getElementById('tituloModal').textContent = 'Novo serviço';
+      document.getElementById('erroForm').classList.add('d-none');
+      modal.show();
+    });
+
+    lista.addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-acao]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const servico = servicos.find(s => s.idServico === id);
+
+      if (btn.dataset.acao === 'editar') {
+        document.getElementById('idServico').value = id;
+        document.getElementById('nome').value = servico.nome;
+        document.getElementById('descricao').value = servico.descricao ?? '';
+        document.getElementById('valor').value = servico.valor;
+        document.getElementById('duracaoMinutos').value = servico.duracaoMinutos;
+        document.getElementById('tituloModal').textContent = 'Editar serviço';
+        document.getElementById('erroForm').classList.add('d-none');
+        modal.show();
+        return;
+      }
+
+      mostrarAviso('');
+      try {
+        if (offline) {
+          servico.ativo = !servico.ativo;
+        } else {
+          const acao = servico.ativo ? 'desativar' : 'ativar';
+          const atualizado = await chamar(`${API}/${id}/${acao}`, { method: 'PATCH' });
+          Object.assign(servico, atualizado);
+        }
+        desenhar();
+      } catch (err) {
+        mostrarAviso(err.message);
+      }
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('idServico').value;
+      const erro = document.getElementById('erroForm');
+      erro.classList.add('d-none');
+
+      const dados = {
+        nome: document.getElementById('nome').value.trim(),
+        descricao: document.getElementById('descricao').value.trim(),
+        valor: Number(document.getElementById('valor').value),
+        duracaoMinutos: Number(document.getElementById('duracaoMinutos').value)
+      };
+
+      try {
+        if (offline) {
+          if (id) Object.assign(servicos.find(s => s.idServico === Number(id)), dados);
+          else servicos.push({ ...dados, idServico: Date.now(), ativo: true });
+        } else {
+          await chamar(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', body: JSON.stringify(dados) });
+          servicos = await chamar(API);
+        }
+        modal.hide();
+        desenhar();
+      } catch (err) {
+        erro.textContent = err.message;
+        erro.classList.remove('d-none');
+      }
+    });
+
+    carregar();
+  </script>
+</body>
+</html>
