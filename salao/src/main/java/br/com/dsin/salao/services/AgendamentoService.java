@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import br.com.dsin.salao.dto.AgendamentoDTO;
 import br.com.dsin.salao.model.Agendamento;
@@ -16,6 +17,7 @@ import br.com.dsin.salao.model.enums.StatusAgendamento;
 import br.com.dsin.salao.model.enums.StatusServico;
 import br.com.dsin.salao.repository.AgendamentoRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 
 @Service
 public class AgendamentoService {
@@ -29,7 +31,7 @@ public class AgendamentoService {
 	private ServicoService servicoService;
 
 	@Transactional
-	public Agendamento criar(AgendamentoDTO dados) {
+	public Agendamento criar(@Valid @RequestBody AgendamentoDTO dados) {
 		if (dados.idCliente() == null) {
 			throw new IllegalArgumentException("O cliente é obrigatório.");
 		}
