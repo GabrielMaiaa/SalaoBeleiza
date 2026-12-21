@@ -60,12 +60,18 @@ Essas credenciais são apenas para demonstração e devem ser alteradas antes de
 | --- | --- | --- |
 | `POST` | `/auth/login` | Autenticar usuário |
 | `GET`, `POST` | `/clientes` | Listar e cadastrar clientes |
-| `GET`, `PUT`, `PATCH` | `/clientes/{id}` | Consultar, atualizar ou desativar cliente |
-| `GET`, `POST` | `/agendamentos` | Listar e criar agendamentos; a listagem aceita filtro opcional `?status=` |
+| `GET`, `PUT` | `/clientes/{id}` | Consultar ou atualizar cliente |
+| `PATCH` | `/clientes/{id}/desativar` | Desativar cliente |
+| `GET` | `/clientes/{id}/agendamentos` | Consultar agendamentos do cliente |
+| `GET`, `POST` | `/agendamentos` | Listar e criar agendamentos; aceita filtro opcional `?status=` |
+| `GET` | `/agendamentos/{id}` | Consultar agendamento |
 | `PATCH` | `/agendamentos/{id}/confirmar`, `/concluir`, `/cancelar` | Atualizar o status do agendamento |
-| `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | `/servicos` | Consultar e administrar serviços |
+| `GET` | `/servicos`, `/servicos/ativos`, `/servicos/{id}` | Consultar serviços |
+| `POST`, `PUT` | `/servicos`, `/servicos/{id}` | Cadastrar ou atualizar serviço |
+| `PATCH`, `DELETE` | `/servicos/{id}/ativar`, `/desativar`, `/servicos/{id}` | Alterar status ou excluir serviço |
 | `GET` | `/dashboard` | Obter indicadores e resumo financeiro |
-| `GET`, `PATCH` | `/admin/usuarios` | Consultar usuários e ativar ou desativar contas |
+| `GET` | `/admin/usuarios`, `/admin/usuarios/{id}` | Consultar usuários |
+| `PATCH` | `/admin/usuarios/{id}/ativar`, `/desativar` | Ativar ou desativar usuário |
 
 ## Observação de segurança
 
